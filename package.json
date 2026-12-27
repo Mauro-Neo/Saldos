@@ -1,0 +1,29 @@
+{
+  "name": "saldo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Controle financeiro pessoal que funciona sem internet",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node scripts/build.mjs --dev",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/servidor.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test testes/unidade/*.test.ts",
+    "test:e2e": "npm run build && tsx --test testes/e2e/*.test.ts"
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0",
+    "tsx": "4.23.12",
+    "typescript": "6.0.3"
+  }
+}
