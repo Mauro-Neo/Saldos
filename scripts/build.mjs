@@ -10,19 +10,28 @@ await rm('dist', { recursive: true, force: true })
 await mkdir('dist')
 await cp('public', 'dist', { recursive: true })
 
+// Variáveis de ambiente têm prioridade, para os testes usarem um servidor local.
+const arquivo = JSON.parse(await readFile('supabase.json', 'utf8'))
+const url = process.env.SUPABASE_URL ?? arquivo.url
+const chavePublicavel = process.env.SUPABASE_CHAVE_PUBLICAVEL ?? arquivo.chavePublicavel
+const supabase = url && chavePublicavel ? { url, chavePublicavel } : null
+
 const opcoes = {
   entryPoints: { app: 'src/main.tsx' },
   bundle: true,
+  splitting: true,
   outdir: 'dist',
   format: 'esm',
   target: 'es2022',
   jsx: 'automatic',
   minify: !DEV,
   sourcemap: true,
+  chunkNames: '[name]-[hash]',
   entryNames: DEV ? '[name]' : '[name]-[hash]',
   metafile: true,
   define: {
     PRODUCAO: String(!DEV),
+    SUPABASE: JSON.stringify(supabase),
     'process.env.NODE_ENV': DEV ? '"development"' : '"production"',
   },
 }
@@ -45,9 +54,11 @@ if (DEV) {
   console.log(`http://localhost:${port} (recarregue a página para ver as mudanças)`)
 } else {
   const { metafile } = await build(opcoes)
-  const saidas = Object.keys(metafile.outputs).map((s) => s.replace('dist/', ''))
-  const js = saidas.find((s) => s.endsWith('.js'))
-  const css = saidas.find((s) => s.endsWith('.css'))
+  const [entrada, { cssBundle, imports }] = Object.entries(metafile.outputs).find(
+    ([, saida]) => saida.entryPoint === 'src/main.tsx',
+  )
+  const js = entrada.replace('dist/', '')
+  const css = cssBundle.replace('dist/', '')
   await escreverHtml(js, css)
 
   const arquivos = (await readdir('dist')).filter((a) => !a.endsWith('.map')).sort()
@@ -62,8 +73,10 @@ if (DEV) {
     `const VERSAO = '${versao.digest('hex').slice(0, 12)}'\nconst ARQUIVOS = ${JSON.stringify(enderecos)}\n${sw}`,
   )
 
-  const tamanho = gzipSync(await readFile(`dist/${js}`)).length + gzipSync(await readFile(`dist/${css}`)).length
-  console.log(`JS + CSS: ${(tamanho / 1024).toFixed(1)} KB com gzip (limite: ${LIMITE_GZIP / 1024} KB)`)
+  const inicial = [entrada, cssBundle, ...imports.filter((i) => i.kind === 'import-statement').map((i) => i.path)]
+  let tamanho = 0
+  for (const arquivo of inicial) tamanho += gzipSync(await readFile(arquivo)).length
+  console.log(`JS + CSS iniciais: ${(tamanho / 1024).toFixed(1)} KB com gzip (limite: ${LIMITE_GZIP / 1024} KB)`)
   if (tamanho > LIMITE_GZIP) {
     console.error('O limite de tamanho foi ultrapassado.')
     process.exit(1)

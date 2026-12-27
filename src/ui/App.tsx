@@ -1,14 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Repositorio } from '../armazenamento/repositorio.ts'
+import type { Conta } from '../conta/conta.ts'
 import { hoje, mesDe, nomeDoMes, somarMeses, type Mes } from '../dominio/datas.ts'
 import { formatar } from '../dominio/dinheiro.ts'
 import { exemplo } from '../dominio/exemplo.ts'
 import { criar, editar, excluir, restaurar, type DadosValidos, type Lancamento } from '../dominio/lancamento.ts'
 import { resumir } from '../dominio/resumo.ts'
+import type { Fila } from '../sincronizacao/sincronizar.ts'
 import { Extrato } from './Extrato.tsx'
 import { Formulario } from './Formulario.tsx'
 import { LinhaDoSaldo } from './LinhaDoSaldo.tsx'
+import { PainelDaConta } from './PainelDaConta.tsx'
 import { useLancamentos } from './useLancamentos.ts'
+import { useSincronizacao } from './useSincronizacao.ts'
 
 interface Aviso {
   texto: string
@@ -16,16 +20,34 @@ interface Aviso {
 }
 
 const FALHA = 'Não foi possível salvar. Verifique o espaço livre no aparelho e tente de novo.'
+const FALHA_AO_ENTRAR = 'Não foi possível abrir o login. Verifique a internet e tente de novo.'
+const FALHA_AO_SAIR = 'Para sair sem perder lançamentos, conecte-se à internet e espere sincronizar.'
 const novoId = () => crypto.randomUUID()
 
-export function App({ repositorio }: { repositorio: Repositorio }) {
-  const { lancamentos, estado, salvar } = useLancamentos(repositorio)
+interface Props {
+  repositorio: Repositorio & Fila
+  carregarConta: () => Promise<Conta | null>
+}
+
+export function App({ repositorio, carregarConta }: Props) {
+  const { lancamentos, estado, salvar, recarregar } = useLancamentos(repositorio)
+  const [conta, setConta] = useState<Conta | null>(null)
+  const { usuario, situacao, sincronizarAgora, sair } = useSincronizacao({
+    conta,
+    fila: repositorio,
+    aoMudar: recarregar,
+  })
   const [mes, setMes] = useState<Mes>(() => mesDe(hoje()))
   const [editando, setEditando] = useState<Lancamento | null>(null)
   const [aviso, setAviso] = useState<Aviso | null>(null)
   const desfazer = useRef<HTMLButtonElement>(null)
   const voltarPara = useRef<string | null>(null)
   const resumo = useMemo(() => resumir(lancamentos, mes), [lancamentos, mes])
+
+  useEffect(() => {
+    // Sem o módulo de conta o app continua funcionando, só não sincroniza.
+    carregarConta().then(setConta, console.error)
+  }, [carregarConta])
 
   // O botão "Excluir" some junto com a linha; o foco vai para a ação que faz sentido em seguida.
   useEffect(() => {
@@ -42,6 +64,7 @@ export function App({ repositorio }: { repositorio: Repositorio }) {
   async function gravar(novos: Lancamento[], sucesso: Aviso): Promise<boolean> {
     const salvou = await salvar(novos)
     setAviso(salvou ? sucesso : { texto: FALHA })
+    if (salvou) void sincronizarAgora()
     return salvou
   }
 
@@ -130,6 +153,19 @@ export function App({ repositorio }: { repositorio: Repositorio }) {
               setEditando(null)
             }}
           />
+          {conta && (
+            <PainelDaConta
+              usuario={usuario}
+              situacao={situacao}
+              aoEntrar={() => conta.entrar().catch(() => setAviso({ texto: FALHA_AO_ENTRAR }))}
+              aoSair={async () => {
+                const saiu = await sair().catch(() => false)
+                setEditando(null)
+                setAviso({ texto: saiu ? 'Você saiu. Seus lançamentos continuam na sua conta.' : FALHA_AO_SAIR })
+              }}
+              aoTentarDeNovo={() => void sincronizarAgora()}
+            />
+          )}
         </aside>
 
         <div className="detalhes">

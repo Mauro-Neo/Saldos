@@ -8,20 +8,16 @@ export function useLancamentos(repositorio: Repositorio) {
   const [lancamentos, setLancamentos] = useState<Lancamento[]>([])
   const [estado, setEstado] = useState<Estado>('carregando')
 
-  useEffect(() => {
-    let ativo = true
-    repositorio.listar().then(
-      (lista) => {
-        if (!ativo) return
-        setLancamentos(lista)
-        setEstado('pronto')
-      },
-      () => ativo && setEstado('indisponivel'),
-    )
-    return () => {
-      ativo = false
+  const recarregar = useCallback(async () => {
+    try {
+      setLancamentos(await repositorio.listar())
+      setEstado('pronto')
+    } catch {
+      setEstado('indisponivel')
     }
   }, [repositorio])
+
+  useEffect(() => void recarregar(), [recarregar])
 
   /** A tela só muda depois que o banco confirma. Devolve false se não conseguiu gravar. */
   const salvar = useCallback(
@@ -31,15 +27,11 @@ export function useLancamentos(repositorio: Repositorio) {
       } catch {
         return false
       }
-      setLancamentos((atuais) => {
-        const porId = new Map(atuais.map((l) => [l.id, l]))
-        for (const novo of novos) porId.set(novo.id, novo)
-        return [...porId.values()]
-      })
+      await recarregar()
       return true
     },
-    [repositorio],
+    [repositorio, recarregar],
   )
 
-  return { lancamentos, estado, salvar }
+  return { lancamentos, estado, salvar, recarregar }
 }
