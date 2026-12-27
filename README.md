@@ -27,6 +27,7 @@ O modo de desenvolvimento não usa o service worker. Para testar sem internet, r
 |---|---|
 | `npm run typecheck` | Verifica os tipos |
 | `npm test` | Roda os testes das regras de negócio |
+| `npm run test:banco` | Testa a sincronização com um PostgreSQL local (usa `PGHOST`, `PGUSER` e `PGPASSWORD`) |
 | `npm run test:e2e` | Gera o build e testa no Chromium (antes, rode `npx playwright install chromium`) |
 
 ## Como está organizado

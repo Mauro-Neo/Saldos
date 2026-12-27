@@ -11,6 +11,7 @@
     "preview": "node scripts/servidor.mjs",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test testes/unidade/*.test.ts",
+    "test:banco": "tsx --test testes/banco/*.test.ts",
     "test:e2e": "npm run build && tsx --test testes/e2e/*.test.ts"
   },
   "dependencies": {

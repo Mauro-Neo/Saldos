@@ -1,6 +1,6 @@
 # 0002: Em conflito, vale a última alteração
 
-Situação: proposta (a sincronização ainda não foi implementada)
+Situação: proposta
 
 ## Contexto
 
@@ -21,5 +21,5 @@ volta algo excluído.
 ## Consequências
 
 - A edição mais antiga é perdida sem aviso.
-- Um aparelho com o relógio errado pode vencer indevidamente. O servidor deve limitar instantes no futuro.
+- Um aparelho com o relógio adiantado ainda pode vencer indevidamente, mas o servidor limita a vantagem a 5 minutos.
 - Os registros excluídos ocupam espaço até existir uma limpeza.

@@ -33,3 +33,9 @@ test('editar, excluir e restaurar preservam a identidade e atualizam o instante'
   assert.equal(excluido.excluidoEm, '2026-12-27T12:00:00.000Z')
   assert.deepEqual(restaurado, { ...original, valor: 1, alteradoEm: '2026-12-27T13:00:00.000Z' })
 })
+
+test('com o relógio atrasado, a edição ainda é posterior ao original', () => {
+  const original = criar(dadosValidos(), 'a', new Date('2026-12-27T10:00:00Z'))
+  const editado = editar(original, dadosValidos(), new Date('2026-12-27T09:00:00Z'))
+  assert.equal(editado.alteradoEm, '2026-12-27T10:00:00.001Z')
+})

@@ -60,15 +60,20 @@ export function criar(dados: DadosValidos, id: string, agora: Date): Lancamento 
   return { ...dados, id, criadoEm: instante, alteradoEm: instante, excluidoEm: null }
 }
 
+/** Uma alteração é sempre posterior à versão que ela altera, mesmo com o relógio atrasado. */
+function instanteApos(atual: Lancamento, agora: Date): string {
+  return new Date(Math.max(agora.getTime(), Date.parse(atual.alteradoEm) + 1)).toISOString()
+}
+
 export function editar(atual: Lancamento, dados: DadosValidos, agora: Date): Lancamento {
-  return { ...atual, ...dados, alteradoEm: agora.toISOString() }
+  return { ...atual, ...dados, alteradoEm: instanteApos(atual, agora) }
 }
 
 export function excluir(atual: Lancamento, agora: Date): Lancamento {
-  const instante = agora.toISOString()
+  const instante = instanteApos(atual, agora)
   return { ...atual, alteradoEm: instante, excluidoEm: instante }
 }
 
 export function restaurar(atual: Lancamento, agora: Date): Lancamento {
-  return { ...atual, alteradoEm: agora.toISOString(), excluidoEm: null }
+  return { ...atual, alteradoEm: instanteApos(atual, agora), excluidoEm: null }
 }
