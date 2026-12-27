@@ -84,6 +84,10 @@ button:hover { border-color: var(--azul); }
 .principal { flex: 1; background: var(--azul); border-color: var(--azul); color: var(--folha); }
 .principal:disabled { opacity: 0.6; }
 
+.conta { display: grid; gap: 0.75rem; padding: 1.25rem; justify-items: start; }
+.conta p { color: var(--suave); }
+.conta p strong { display: block; color: var(--tinta); overflow-wrap: anywhere; }
+
 .detalhes { display: grid; gap: 2rem; min-width: 0; align-content: start; }
 .categorias ul { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
 .categorias li { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; font-variant-numeric: tabular-nums; }
@@ -122,7 +126,7 @@ button:hover { border-color: var(--azul); }
   .grade { grid-template-columns: minmax(0, 1fr) 21rem; column-gap: 4rem; }
   .mes, .detalhes { grid-column: 1; }
   .lateral { grid-column: 2; grid-row: 1 / span 2; }
-  .formulario { position: sticky; top: 1rem; }
+  .lateral { position: sticky; top: 1rem; align-self: start; }
   .dia li { grid-template-columns: 1fr auto auto; padding-block: 0.5rem; }
   .botoes { grid-column: auto; margin: 0; }
 }

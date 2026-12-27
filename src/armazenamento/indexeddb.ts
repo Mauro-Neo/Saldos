@@ -8,6 +8,7 @@ const LANCAMENTOS = 'lancamentos'
 const PENDENTES = 'pendentes'
 const CONTROLE = 'controle'
 const REVISAO = 'revisao'
+const USUARIO = 'usuario'
 const TODAS = [LANCAMENTOS, PENDENTES, CONTROLE]
 
 function atualizarEstrutura(banco: IDBDatabase, transacao: IDBTransaction, anterior: number) {
@@ -119,6 +120,33 @@ export function criarRepositorio(nome = 'saldo'): Repositorio & Fila {
       conhecida.onsuccess = () =>
         controle.put(Math.max((conhecida.result as number | undefined) ?? 0, resposta.revisao), REVISAO)
       await fim
+    },
+
+    async vincular(usuarioId) {
+      const transacao = (await conectar()).transaction(TODAS, 'readwrite')
+      const fim = terminar(transacao)
+      const controle = transacao.objectStore(CONTROLE)
+      const [dono, porEnviar] = await Promise.all([
+        esperar<string | undefined>(controle.get(USUARIO)),
+        esperar(transacao.objectStore(PENDENTES).count()),
+      ])
+      const deOutraConta = dono !== undefined && dono !== usuarioId
+      const pode = !deOutraConta || porEnviar === 0
+      if (pode) {
+        if (deOutraConta) for (const tabela of TODAS) transacao.objectStore(tabela).clear()
+        controle.put(usuarioId, USUARIO)
+      }
+      await fim
+      return pode
+    },
+
+    async limparSeEnviado() {
+      const transacao = (await conectar()).transaction(TODAS, 'readwrite')
+      const fim = terminar(transacao)
+      const pode = (await esperar(transacao.objectStore(PENDENTES).count())) === 0
+      if (pode) for (const tabela of TODAS) transacao.objectStore(tabela).clear()
+      await fim
+      return pode
     },
   }
 }

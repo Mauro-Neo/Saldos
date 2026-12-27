@@ -15,6 +15,13 @@ export interface Fila {
   proximoLote(limite: number): Promise<{ mudancas: Lancamento[]; desde: number }>
   /** Tira da fila o que foi enviado e aplica a resposta, tudo ou nada. */
   concluir(enviados: readonly Lancamento[], resposta: Resposta): Promise<void>
+  /**
+   * Associa os dados deste aparelho a uma conta. Dados já enviados de outra conta são trocados.
+   * Devolve false, sem mudar nada, se a outra conta ainda tiver algo por enviar.
+   */
+  vincular(usuarioId: string): Promise<boolean>
+  /** Apaga os dados do aparelho. Devolve false, sem apagar, se houver algo por enviar. */
+  limparSeEnviado(): Promise<boolean>
 }
 
 /**

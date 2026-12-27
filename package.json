@@ -12,9 +12,10 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test testes/unidade/*.test.ts",
     "test:banco": "tsx --test testes/banco/*.test.ts",
-    "test:e2e": "npm run build && tsx --test testes/e2e/*.test.ts"
+    "test:e2e": "npm run build && tsx --test --test-concurrency=1 testes/e2e/*.test.ts"
   },
   "dependencies": {
+    "@supabase/auth-js": "2.121.0",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
