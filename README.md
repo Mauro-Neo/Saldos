@@ -40,6 +40,10 @@ O app não oferece login enquanto `supabase.json` estiver vazio. Para ativar em 
 2. Ative o provedor GitHub e inclua o endereço do app nas URLs de redirecionamento.
 3. Preencha `supabase.json` com a URL e a chave publicável. Ela pode ser pública: quem protege os dados é o Row Level Security.
 
+### Medição de desempenho
+
+O site publicado mede carregamento, resposta e estabilidade com o [monitor de Web Vitals](https://github.com/Mauro-Neo/monitor-web-vitals). Nenhum valor, descrição ou dado da conta é enviado, e quem visita não é identificado.
+
 ## Como está organizado
 
 - `src/dominio`: regras de negócio em funções puras, sem React nem navegador

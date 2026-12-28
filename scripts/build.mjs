@@ -32,6 +32,7 @@ const opcoes = {
   define: {
     PRODUCAO: String(!DEV),
     SUPABASE: JSON.stringify(supabase),
+    COMMIT: JSON.stringify((process.env.GITHUB_SHA ?? 'local').slice(0, 7)),
     'process.env.NODE_ENV': DEV ? '"development"' : '"production"',
   },
 }
