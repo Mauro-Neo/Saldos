@@ -8,10 +8,11 @@ Controle financeiro pessoal que funciona sem internet. Os lançamentos ficam gua
 
 - Registra, edita e exclui receitas e despesas, com opção de desfazer a exclusão
 - Mostra o saldo do mês dia a dia e o total por categoria
+- Exporta e importa um backup em arquivo
 - Abre, grava e recarrega sem internet, e pode ser instalado como aplicativo
 - Sincroniza entre aparelhos para quem entra com o GitHub; sem conta, tudo continua no aparelho
 
-Sem conta não há backup: limpar os dados do navegador apaga os lançamentos.
+Sem conta, limpar os dados do navegador apaga os lançamentos. Exporte um backup de vez em quando: o arquivo não é criptografado.
 
 ## Como rodar
 

@@ -20,5 +20,5 @@ usado para sincronizar, e nunca para liberar uma gravação. A interface conhece
 ## Consequências
 
 - Gravar não depende da rede, e nada sai do aparelho nesta versão.
-- Limpar os dados do navegador apaga tudo. O app pede armazenamento persistente, mas o navegador pode recusar. Falta uma exportação de backup.
+- Limpar os dados do navegador apaga tudo. O app pede armazenamento persistente, mas o navegador pode recusar. Por isso existe a exportação de backup.
 - Quem tem acesso ao aparelho desbloqueado consegue ler os dados, que não são criptografados pelo app.

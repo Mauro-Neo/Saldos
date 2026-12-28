@@ -1,7 +1,7 @@
 /** Valores são sempre inteiros em centavos, para não somar erros de ponto flutuante. */
 export type Centavos = number
 
-const MAXIMO: Centavos = 100_000_000_00
+export const MAXIMO: Centavos = 100_000_000_00
 
 const formatador = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 
