@@ -161,7 +161,7 @@ export function App({ repositorio, carregarConta }: Props) {
               aoSair={async () => {
                 const saiu = await sair().catch(() => false)
                 setEditando(null)
-                setAviso({ texto: saiu ? 'Você saiu. Seus lançamentos continuam na sua conta.' : FALHA_AO_SAIR })
+                setAviso({ texto: saiu ? 'Você saiu da sua conta.' : FALHA_AO_SAIR })
               }}
               aoTentarDeNovo={() => void sincronizarAgora()}
             />

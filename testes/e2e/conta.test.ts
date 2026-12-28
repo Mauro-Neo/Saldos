@@ -86,3 +86,27 @@ test('não deixa sair com lançamentos por enviar e limpa o aparelho ao sair', a
   assert.equal(await pagina.getByRole('button', { name: /^Editar/ }).count(), 0)
   assert.equal(supabase.estado.dados.get('bia')?.size, 0)
 })
+
+test('quem entra com outra conta consegue sair sem perder o que a primeira não enviou', async () => {
+  supabase.estado.pessoa = 'caio'
+  const pagina = await aparelho()
+  await entrar(pagina)
+  supabase.estado.fora = true
+  await adicionar(pagina, 'Mercado do Caio')
+  await pagina.getByText('Não foi possível sincronizar.').waitFor()
+
+  // A sessão do Caio some sem ele ter saído, como quando ela é revogada.
+  await pagina.evaluate(() => localStorage.clear())
+  supabase.estado.fora = false
+  supabase.estado.pessoa = 'duda'
+  await pagina.reload()
+  await pagina.getByRole('button', { name: 'Entrar com GitHub' }).click()
+  await pagina.getByText('Este aparelho tem lançamentos de outra conta').waitFor()
+  await pagina.getByRole('button', { name: 'Sair' }).click()
+
+  supabase.estado.pessoa = 'caio'
+  await entrar(pagina)
+  await pagina.getByRole('button', { name: 'Editar Mercado do Caio' }).waitFor()
+  assert.equal(supabase.estado.dados.get('caio')?.size, 1)
+  assert.equal(supabase.estado.dados.get('duda'), undefined)
+})
