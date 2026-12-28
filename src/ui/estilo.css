@@ -45,7 +45,7 @@ button:hover { border-color: var(--azul); }
 .topo strong { min-width: 10.5rem; text-align: center; }
 .topo button { width: 2.75rem; padding: 0; border-color: transparent; font-size: 1.5rem; line-height: 1; }
 
-.grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-bottom: 6rem; }
+.grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-bottom: 3rem; }
 .saldo span { display: block; color: var(--suave); }
 .saldo strong {
   display: block; font-size: clamp(2.5rem, 11vw, 5rem); line-height: 1.05; font-weight: 700;
@@ -111,6 +111,9 @@ button:hover { border-color: var(--azul); }
 .botoes button { padding: 0 0.75rem; border-color: transparent; color: var(--suave); font-size: 0.875rem; }
 .botoes button:hover { color: var(--azul); text-decoration: underline; }
 
+.backup { max-width: 72rem; margin: 0 auto; padding: 0 1rem 7rem; display: grid; gap: 0.75rem; }
+.backup p { max-width: 60ch; color: var(--suave); }
+
 .aviso { position: fixed; inset: auto 1rem 1rem; display: grid; justify-items: center; pointer-events: none; }
 .aviso p {
   display: flex; align-items: center; gap: 0.25rem; max-width: 100%; padding: 0.25rem 0.25rem 0.25rem 1rem;
@@ -122,7 +125,7 @@ button:hover { border-color: var(--azul); }
 .mensagem { max-width: 40rem; margin: 20vh auto; padding: 0 1rem; }
 
 @media (min-width: 56rem) {
-  .topo, .grade { padding-inline: 2rem; }
+  .topo, .grade, .backup { padding-inline: 2rem; }
   .grade { grid-template-columns: minmax(0, 1fr) 21rem; column-gap: 4rem; }
   .mes, .detalhes { grid-column: 1; }
   .lateral { grid-column: 2; grid-row: 1 / span 2; }
@@ -130,3 +133,4 @@ button:hover { border-color: var(--azul); }
   .dia li { grid-template-columns: 1fr auto auto; padding-block: 0.5rem; }
   .botoes { grid-column: auto; margin: 0; }
 }
+button:disabled { opacity: 0.6; cursor: not-allowed; }

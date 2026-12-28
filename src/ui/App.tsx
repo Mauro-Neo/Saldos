@@ -7,6 +7,7 @@ import { exemplo } from '../dominio/exemplo.ts'
 import { criar, editar, excluir, restaurar, type DadosValidos, type Lancamento } from '../dominio/lancamento.ts'
 import { resumir } from '../dominio/resumo.ts'
 import type { Fila } from '../sincronizacao/sincronizar.ts'
+import { Backup } from './Backup.tsx'
 import { Extrato } from './Extrato.tsx'
 import { Formulario } from './Formulario.tsx'
 import { LinhaDoSaldo } from './LinhaDoSaldo.tsx'
@@ -205,6 +206,12 @@ export function App({ repositorio, carregarConta }: Props) {
           />
         </div>
       </main>
+
+      <Backup
+        lancamentos={lancamentos}
+        aoImportar={(novos) => gravar(novos, { texto: `Lançamentos importados: ${novos.length}.` })}
+        aoAvisar={(texto) => setAviso({ texto })}
+      />
 
       <div className="aviso" role="status">
         {aviso && (
