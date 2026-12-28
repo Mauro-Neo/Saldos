@@ -71,18 +71,23 @@ export function useSincronizacao({ conta, fila, aoMudar }: Opcoes) {
     }
   }, [usuarioId, sincronizarAgora])
 
-  /** Sai e apaga os dados do aparelho, mas só se o servidor já tiver tudo. */
+  /**
+   * Sai e apaga os dados do aparelho, mas só se o servidor já tiver tudo.
+   * Se os dados forem de outra conta, sai sem tocar neles, para a dona poder entrar e enviá-los.
+   */
   const sair = useCallback(async (): Promise<boolean> => {
     if (!conta) return false
     try {
-      if (!(await sincronizarAgora()) || !(await fila.limparSeEnviado())) return false
+      if (situacao !== 'outra-conta') {
+        if (!(await sincronizarAgora()) || !(await fila.limparSeEnviado())) return false
+      }
       await conta.sair()
     } finally {
       await aoMudar()
     }
     setSituacao('parada')
     return true
-  }, [conta, fila, aoMudar, sincronizarAgora])
+  }, [conta, fila, situacao, aoMudar, sincronizarAgora])
 
   return { usuario, situacao, sincronizarAgora, sair }
 }
