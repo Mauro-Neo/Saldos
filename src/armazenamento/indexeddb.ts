@@ -53,6 +53,10 @@ const terminar = (transacao: IDBTransaction): Promise<void> =>
 export function criarRepositorio(nome = 'saldo'): Repositorio & Fila {
   let conexao: Promise<IDBDatabase> | undefined
 
+  // Um canal não recebe as próprias mensagens, então só as outras abas são avisadas.
+  const canal = new BroadcastChannel(`${nome}-mudou`)
+  const avisarOutrasAbas = () => canal.postMessage(null)
+
   const conectar = () => {
     conexao ??= abrir(nome).catch((erro: unknown) => {
       conexao = undefined // permite tentar de novo
@@ -74,6 +78,12 @@ export function criarRepositorio(nome = 'saldo'): Repositorio & Fila {
         transacao.objectStore(PENDENTES).put(true, lancamento.id)
       }
       await terminar(transacao)
+      avisarOutrasAbas()
+    },
+
+    observar(avisar) {
+      canal.addEventListener('message', avisar)
+      return () => canal.removeEventListener('message', avisar)
     },
 
     async proximoLote(limite) {
@@ -120,6 +130,7 @@ export function criarRepositorio(nome = 'saldo'): Repositorio & Fila {
       conhecida.onsuccess = () =>
         controle.put(Math.max((conhecida.result as number | undefined) ?? 0, resposta.revisao), REVISAO)
       await fim
+      if (resposta.lancamentos.length > 0) avisarOutrasAbas()
     },
 
     async vincular(usuarioId) {
@@ -137,6 +148,7 @@ export function criarRepositorio(nome = 'saldo'): Repositorio & Fila {
         controle.put(usuarioId, USUARIO)
       }
       await fim
+      if (pode && deOutraConta) avisarOutrasAbas()
       return pode
     },
 
@@ -146,6 +158,7 @@ export function criarRepositorio(nome = 'saldo'): Repositorio & Fila {
       const pode = (await esperar(transacao.objectStore(PENDENTES).count())) === 0
       if (pode) for (const tabela of TODAS) transacao.objectStore(tabela).clear()
       await fim
+      if (pode) avisarOutrasAbas()
       return pode
     },
   }

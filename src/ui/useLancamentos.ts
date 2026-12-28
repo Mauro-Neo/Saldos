@@ -17,7 +17,10 @@ export function useLancamentos(repositorio: Repositorio) {
     }
   }, [repositorio])
 
-  useEffect(() => void recarregar(), [recarregar])
+  useEffect(() => {
+    void recarregar()
+    return repositorio.observar(() => void recarregar())
+  }, [repositorio, recarregar])
 
   /** A tela só muda depois que o banco confirma. Devolve false se não conseguiu gravar. */
   const salvar = useCallback(

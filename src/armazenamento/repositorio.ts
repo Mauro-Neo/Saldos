@@ -5,4 +5,6 @@ export interface Repositorio {
   listar(): Promise<Lancamento[]>
   /** Grava todos ou nenhum. */
   salvar(lancamentos: readonly Lancamento[]): Promise<void>
+  /** Avisa quando outra aba muda os dados. Devolve como parar de observar. */
+  observar(avisar: () => void): () => void
 }
