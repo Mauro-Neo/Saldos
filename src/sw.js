@@ -20,7 +20,13 @@ self.addEventListener('activate', (evento) => {
 
 self.addEventListener('fetch', (evento) => {
   const { request } = evento
-  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return
+  if (request.method !== 'GET') {
+    // Sem uma resposta explícita, o Chromium descarta o que a página envia ao sair, como as medições
+    // de desempenho, mesmo com keepalive.
+    evento.respondWith(fetch(request))
+    return
+  }
+  if (new URL(request.url).origin !== location.origin) return
   const chave = request.mode === 'navigate' ? './' : request
   evento.respondWith(
     caches
